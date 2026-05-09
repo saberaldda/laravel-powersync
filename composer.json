@@ -1,0 +1,48 @@
+{
+    "name": "saberaldda/laravel-powersync",
+    "description": "Laravel backend package for PowerSync offline-first sync — single-tenant and multi-tenant ready",
+    "type": "library",
+    "license": "MIT",
+    "keywords": ["laravel", "powersync", "offline-first", "sync", "jwt"],
+    "authors": [
+        {
+            "name": "Saber Aldda",
+            "email": "captabapp2025@gmail.com"
+        }
+    ],
+    "require": {
+        "php": "^8.1",
+        "illuminate/support": "^10.0|^11.0|^12.0",
+        "illuminate/http": "^10.0|^11.0|^12.0",
+        "illuminate/routing": "^10.0|^11.0|^12.0",
+        "illuminate/console": "^10.0|^11.0|^12.0",
+        "illuminate/database": "^10.0|^11.0|^12.0",
+        "firebase/php-jwt": "^6.0|^7.0"
+    },
+    "require-dev": {
+        "orchestra/testbench": "^8.0|^9.0",
+        "phpunit/phpunit": "^10.0|^11.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Saberaldda\\LaravelPowerSync\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Saberaldda\\LaravelPowerSync\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Saberaldda\\LaravelPowerSync\\PowerSyncServiceProvider"
+            ],
+            "aliases": {
+                "PowerSync": "Saberaldda\\LaravelPowerSync\\Facades\\PowerSync"
+            }
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
