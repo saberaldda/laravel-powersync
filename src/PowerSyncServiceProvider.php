@@ -5,7 +5,9 @@ namespace Saberaldda\LaravelPowerSync;
 use Illuminate\Support\ServiceProvider;
 use Saberaldda\LaravelPowerSync\Console\Commands\GenerateKeysCommand;
 use Saberaldda\LaravelPowerSync\Console\Commands\InstallCommand;
+use Saberaldda\LaravelPowerSync\Console\Commands\SyncStreamsCommand;
 use Saberaldda\LaravelPowerSync\Services\JwtService;
+use Saberaldda\LaravelPowerSync\Services\SyncStreamsGenerator;
 use Saberaldda\LaravelPowerSync\Services\UploadProcessor;
 
 class PowerSyncServiceProvider extends ServiceProvider
@@ -21,6 +23,8 @@ class PowerSyncServiceProvider extends ServiceProvider
         $this->app->singleton(UploadProcessor::class, function ($app) {
             return new UploadProcessor($app->make(PowerSyncManager::class));
         });
+
+        $this->app->singleton(SyncStreamsGenerator::class);
     }
 
     public function boot(): void
@@ -37,6 +41,7 @@ class PowerSyncServiceProvider extends ServiceProvider
             $this->commands([
                 GenerateKeysCommand::class,
                 InstallCommand::class,
+                SyncStreamsCommand::class,
             ]);
         }
 
