@@ -108,6 +108,21 @@ return [
     |
     |   model         (required) Eloquent model class.
     |
+    |   sync_by       (optional) How this table is scoped in sync_streams.yaml.
+    |                 Used by `php artisan powersync:sync-streams` to generate
+    |                 the correct bucket definition for each table.
+    |
+    |                 'tenant' — rows scoped to a tenant (uses tenant_column).
+    |                 'user'   — rows scoped to the authenticated user (sub claim).
+    |                 'global' — no filter; all rows sync to every user.
+    |
+    |                 Tables without sync_by are written to the DB normally but
+    |                 are omitted from the generated YAML with a warning.
+    |
+    |   sync_column   (optional) Override the column used in the WHERE clause
+    |                 for this table's sync bucket. Defaults to tenant_column
+    |                 (for sync_by=tenant) or 'user_id' (for sync_by=user).
+    |
     |   conflict_keys (optional) Composite unique columns. When an INSERT
     |                 matches an existing row on all of these columns, it is
     |                 converted to an UPDATE on that row instead of failing.
@@ -121,8 +136,20 @@ return [
     |
     |   'todos' => [
     |       'model'         => \App\Models\Todo::class,
+    |       'sync_by'       => 'tenant',
     |       'conflict_keys' => ['user_id', 'list_id'],
     |       'overrides'     => ['status' => 'pending'],
+    |   ],
+    |
+    |   'categories' => [
+    |       'model'   => \App\Models\Category::class,
+    |       'sync_by' => 'global',
+    |   ],
+    |
+    |   'notes' => [
+    |       'model'       => \App\Models\Note::class,
+    |       'sync_by'     => 'user',
+    |       'sync_column' => 'created_by',
     |   ],
     |
     */
