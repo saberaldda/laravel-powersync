@@ -1,4 +1,4 @@
-# Laravel PowerSync
+# ⚡ Laravel PowerSync
 
 A Laravel backend package for [PowerSync](https://www.powersync.com/) — the offline-first sync engine for mobile and web apps.
 
@@ -6,7 +6,7 @@ Handles JWT token issuance, JWKS key publishing, and client upload processing ou
 
 ---
 
-## Requirements
+## 📋 Requirements
 
 | Dependency | Version |
 |-----------|---------|
@@ -17,7 +17,7 @@ Handles JWT token issuance, JWKS key publishing, and client upload processing ou
 
 ---
 
-## Installation
+## 🚀 Installation
 
 ```bash
 composer require saberaldda/laravel-powersync
@@ -46,32 +46,34 @@ https://your-backend.com/api/powersync/keys
 
 ---
 
-## Endpoints
+## 🔌 Endpoints
 
 Three routes are registered automatically:
 
 | Method | Path | Auth | Purpose |
 |--------|------|------|---------|
-| `GET` | `/api/powersync/keys` | Public | JWKS — PowerSync service fetches this to verify client JWTs |
-| `POST` | `/api/powersync/token` | `auth:sanctum` | Issue a signed JWT to an authenticated mobile client |
-| `POST` | `/api/powersync/upload` | `auth:sanctum` | Receive and apply client CRUD operations |
+| `GET` | `/api/powersync/keys` | 🌐 Public | JWKS — PowerSync service fetches this to verify client JWTs |
+| `POST` | `/api/powersync/token` | 🔒 `auth:sanctum` | Issue a signed JWT to an authenticated mobile client |
+| `POST` | `/api/powersync/upload` | 🔒 `auth:sanctum` | Receive and apply client CRUD operations |
 
-The prefix and middleware are configurable — see [Configuration](#configuration).
+The prefix and middleware are configurable — see [Configuration](#%EF%B8%8F-configuration-reference).
 
 ---
 
-## Single-Tenant Setup
+## 🟢 Single-Tenant Setup
 
 Register your tables in `config/powersync.php` and you're done:
 
 ```php
 'tables' => [
     'todos' => [
-        'model' => \App\Models\Todo::class,
+        'model'   => \App\Models\Todo::class,
+        'sync_by' => 'tenant',
     ],
 
     'lists' => [
-        'model' => \App\Models\TodoList::class,
+        'model'   => \App\Models\TodoList::class,
+        'sync_by' => 'tenant',
     ],
 ],
 ```
@@ -80,7 +82,7 @@ The mobile client calls `POST /api/powersync/token` (with a valid Sanctum token)
 
 ---
 
-## Multi-Tenant Setup
+## 🏢 Multi-Tenant Setup
 
 Register two callbacks in your `AppServiceProvider::boot()`:
 
@@ -115,12 +117,12 @@ Also set `tenant_column` in the config so the processor enforces tenant isolatio
 ```
 
 With this in place the upload processor will:
-- Force `organization_id` to the authorized value on every row (client cannot change ownership)
-- Block writes and deletes that target a row belonging to a different tenant
+- 🔒 Force `organization_id` to the authorized value on every row (client cannot change ownership)
+- 🚫 Block writes and deletes that target a row belonging to a different tenant
 
 ---
 
-## Table Options
+## ⚙️ Table Options
 
 Each entry in `tables` supports these options:
 
@@ -149,7 +151,7 @@ Each entry in `tables` supports these options:
 
 ---
 
-## Per-Table Data Hooks
+## 🪝 Per-Table Data Hooks
 
 Register a `beforeUpsert` hook to transform data before it hits the database. Useful for back-compat transforms, derived field computation, or data normalization:
 
@@ -174,7 +176,7 @@ PowerSync::beforeUpsert('product_ingredients', function (array $data, string $id
 
 ---
 
-## Nullable Foreign Keys
+## 🔗 Nullable Foreign Keys
 
 When a client uploads a row whose FK points at a record that hasn't arrived server-side yet (sync ordering), setting the FK to null prevents a constraint violation without losing the row:
 
@@ -189,28 +191,28 @@ The processor logs each nullification for audit purposes. The client can re-uplo
 
 ---
 
-## What the Upload Processor Handles
+## 🛡️ What the Upload Processor Handles
 
 All of this is built in and requires no extra code:
 
 | Behaviour | Detail |
 |-----------|--------|
-| Upsert | `updateOrCreate` by `id` |
-| Conflict resolution | `INSERT` → `UPDATE` on matching composite unique keys |
-| Cross-tenant guard | Blocks writes/deletes on rows owned by another tenant |
-| Soft-delete awareness | Queries use `withTrashed()` so soft-deleted rows are found and updated |
-| UPDATE-on-missing | A row deleted server-side is re-created from the client payload |
-| PATCH-on-missing | Skipped cleanly — nothing to partially update |
-| Column filtering | Only writes columns that exist in the table (client may send extras) |
-| Audit fields | Auto-sets `created_by` / `updated_by` when the columns exist |
-| Nullable FK deferral | Nullifies unresolved FKs instead of throwing constraint errors |
-| JSON column decoding | Prevents double-encoding when Eloquent `array`/`json` casts are present |
-| Duplicate INSERT | Converts to UPDATE to avoid PK collisions (e.g. client retry) |
-| Unique constraint collision | Caught and returned as `skipped_duplicate` — batch continues |
+| ✅ Upsert | `updateOrCreate` by `id` |
+| 🔀 Conflict resolution | `INSERT` → `UPDATE` on matching composite unique keys |
+| 🚫 Cross-tenant guard | Blocks writes/deletes on rows owned by another tenant |
+| 🗑️ Soft-delete awareness | Queries use `withTrashed()` so soft-deleted rows are found and updated |
+| 🔁 UPDATE-on-missing | A row deleted server-side is re-created from the client payload |
+| ⏭️ PATCH-on-missing | Skipped cleanly — nothing to partially update |
+| 🧹 Column filtering | Only writes columns that exist in the table (client may send extras) |
+| 📝 Audit fields | Auto-sets `created_by` / `updated_by` when the columns exist |
+| 🔗 Nullable FK deferral | Nullifies unresolved FKs instead of throwing constraint errors |
+| 🔄 JSON column decoding | Prevents double-encoding when Eloquent `array`/`json` casts are present |
+| 🔂 Duplicate INSERT | Converts to UPDATE to avoid PK collisions (e.g. client retry) |
+| ⚠️ Unique constraint collision | Caught and returned as `skipped_duplicate` — batch continues |
 
 ---
 
-## Upload Response
+## 📤 Upload Response
 
 Each operation in the batch returns a result object:
 
@@ -230,22 +232,22 @@ Possible `status` values:
 
 | Status | Meaning |
 |--------|---------|
-| `success` | Written to the database |
-| `skipped_unsupported_table` | Table not in `config/powersync.tables` |
-| `skipped_missing_for_patch` | PATCH target doesn't exist server-side |
-| `skipped_cross_tenant` | Row belongs to a different tenant |
-| `skipped_not_found` | DELETE target doesn't exist |
-| `skipped_duplicate` | Unique constraint collision after all resolution attempts |
+| ✅ `success` | Written to the database |
+| ⏭️ `skipped_unsupported_table` | Table not in `config/powersync.tables` |
+| ⏭️ `skipped_missing_for_patch` | PATCH target doesn't exist server-side |
+| 🚫 `skipped_cross_tenant` | Row belongs to a different tenant |
+| ⏭️ `skipped_not_found` | DELETE target doesn't exist |
+| ⚠️ `skipped_duplicate` | Unique constraint collision after all resolution attempts |
 
 The endpoint always returns `2xx` for business-logic results. `5xx` is only returned on infrastructure failures (database down, etc.) — this matches PowerSync SDK retry behaviour: a `4xx` would permanently block the client upload queue.
 
 ---
 
-## Generating sync_streams.yaml
+## 📄 Generating sync_streams.yaml
 
 `sync_streams.yaml` (PowerSync Sync Rules) defines what data syncs down to each client. The package can generate a valid starter file from your table configuration automatically.
 
-### 1. Add `sync_by` to each table
+### 1️⃣ Add `sync_by` to each table
 
 ```php
 // config/powersync.php
@@ -279,12 +281,12 @@ The endpoint always returns `2xx` for business-logic results. `5xx` is only retu
 
 | `sync_by` | Bucket type | Filter applied |
 |-----------|------------|----------------|
-| `tenant`  | Per-tenant bucket | `WHERE tenant_column = bucket.tenant_column` |
-| `user`    | Per-user bucket | `WHERE user_id = bucket.user_id` (via `sub` claim) |
-| `global`  | Shared bucket | No filter — all rows |
-| _(not set)_ | — | Table skipped with a warning |
+| 🏢 `tenant`  | Per-tenant bucket | `WHERE tenant_column = bucket.tenant_column` |
+| 👤 `user`    | Per-user bucket | `WHERE user_id = bucket.user_id` (via `sub` claim) |
+| 🌐 `global`  | Shared bucket | No filter — all rows |
+| _(not set)_ | — | ⚠️ Table skipped with a warning |
 
-### 2. Generate the file
+### 2️⃣ Generate the file
 
 ```bash
 php artisan powersync:sync-streams
@@ -294,9 +296,9 @@ Example output in the terminal:
 
 ```
 Buckets:
-  global_data      — 2 tables  (public — no filter)
+  global_data        — 2 tables  (public — no filter)
   by_organization_id — 5 tables  (SELECT request.jwt() ->> 'organization_id' AS organization_id)
-  by_user          — 1 table   (SELECT request.jwt() ->> 'sub' AS user_id)
+  by_user            — 1 table   (SELECT request.jwt() ->> 'sub' AS user_id)
 
 Generated: /your/project/sync_streams.yaml
 ```
@@ -329,7 +331,7 @@ bucket_definitions:
       - SELECT * FROM notifications WHERE recipient_id = bucket.user_id
 ```
 
-### 3. Deploy
+### 3️⃣ Deploy
 
 Copy the file contents into your **PowerSync dashboard → Sync Rules** tab, or reference it in your self-hosted PowerSync service YAML.
 
@@ -345,17 +347,17 @@ Preview without writing:
 php artisan powersync:sync-streams --stdout
 ```
 
-> **Note**: The generated file is a starting point. For advanced use cases — priority tiers, cross-table joins, computed columns, or soft-delete filters — edit the YAML manually after generating.
+> **💡 Note**: The generated file is a starting point. For advanced use cases — priority tiers, cross-table joins, computed columns, or soft-delete filters — edit the YAML manually after generating.
 
 ---
 
-## Artisan Commands
+## 🛠️ Artisan Commands
 
 ```bash
-# Full install: publish config + generate keys + print .env values
+# 🔧 Full install: publish config + generate keys + print .env values
 php artisan powersync:install
 
-# Generate RSA key pair only
+# 🔑 Generate RSA key pair only
 php artisan powersync:generate-keys
 
 # Options:
@@ -364,7 +366,7 @@ php artisan powersync:generate-keys
 #   --dir=custom    Write keys to storage/custom/ instead of storage/powersync/
 php artisan powersync:generate-keys --bits=4096 --force
 
-# Generate sync_streams.yaml from table config
+# 📄 Generate sync_streams.yaml from table config
 php artisan powersync:sync-streams
 
 # Options:
@@ -377,7 +379,7 @@ php artisan powersync:sync-streams --output=config/powersync/sync_streams.yaml -
 
 ---
 
-## Configuration Reference
+## ⚙️ Configuration Reference
 
 ```php
 // config/powersync.php
@@ -388,20 +390,20 @@ php artisan powersync:sync-streams --output=config/powersync/sync_streams.yaml -
 'url'            => env('POWERSYNC_URL'),           // JWT aud claim
 'token_ttl'      => env('POWERSYNC_TOKEN_TTL', 3600), // seconds
 
-'route_prefix'   => 'api/powersync',
-'route_middleware'=> ['api', 'auth:sanctum'],
-'keys_middleware' => ['api'],                       // keep public
-'register_routes' => true,                         // false = manage routes yourself
+'route_prefix'    => 'api/powersync',
+'route_middleware' => ['api', 'auth:sanctum'],
+'keys_middleware'  => ['api'],                      // keep public
+'register_routes'  => true,                        // false = manage routes yourself
 
 'tenant_column'  => null,                          // e.g. 'organization_id'
 
-'tables'         => [],                            // see Table Options above
-'nullable_foreign_keys' => [],                     // see Nullable Foreign Keys above
+'tables'         => [],                            // see ⚙️ Table Options above
+'nullable_foreign_keys' => [],                     // see 🔗 Nullable Foreign Keys above
 ```
 
 ---
 
-## Managing Routes Manually
+## 🛣️ Managing Routes Manually
 
 Set `register_routes => false` in the config, then publish and edit the route file:
 
@@ -413,7 +415,7 @@ This copies `routes/powersync.php` to your project's `routes/` folder where you 
 
 ---
 
-## Self-Hosted PowerSync Configuration
+## 🖥️ Self-Hosted PowerSync Configuration
 
 In your PowerSync service YAML, point `jwks_uri` at your keys endpoint:
 
@@ -426,6 +428,6 @@ client_auth:
 
 ---
 
-## License
+## 📜 License
 
 MIT
